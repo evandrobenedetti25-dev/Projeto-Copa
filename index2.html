@@ -1,0 +1,471 @@
+.<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBF | Painel de Gestão - Copa 2026</title>
+    <style>
+        
+        :root {
+            --verde-principal: #009739;
+            --verde-escuro: #007a2e;
+            --amarelo-brasil: #FFDF00;
+            --azul-brasil: #002776;
+            --azul-escuro: #001a50;
+            --branco: #ffffff;
+            --texto-muted: #64748b;
+            --glass: rgba(255, 255, 255, 0.95);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background: #e2e8f0 url('https://www.transparenttextures.com/patterns/cubes.png'); /* Textura sutil */
+            overflow: hidden;
+            color: #1e293b;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=2000') no-repeat center center;
+            background-size: cover;
+            filter: brightness(0.4) blur(4px);
+            z-index: -1;
+        }
+
+        nav {
+            width: 280px;
+            background: linear-gradient(180deg, var(--azul-brasil) 0%, var(--azul-escuro) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-container img {
+            width: 90px;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container img:hover { transform: scale(1.1); }
+
+        nav h1 {
+            color: var(--amarelo-brasil);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 800;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        nav button {
+            background: transparent;
+            color: rgba(255,255,255,0.8);
+            border: none;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        nav button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--amarelo-brasil);
+            transform: translateX(5px);
+        }
+
+        main {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(241, 245, 249, 0.1);
+        }
+
+        .janela {
+            background: var(--glass);
+            width: 100%;
+            max-width: 850px;
+            height: 85vh;
+            border-radius: 24px;
+            padding: 50px;
+            box-shadow: var(--shadow);
+            display: none;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.4);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 { 
+            color: var(--azul-brasil); 
+            font-size: 1.8rem;
+            margin-bottom: 25px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::before {
+            content: '';
+            width: 6px;
+            height: 30px;
+            background: var(--verde-principal);
+            border-radius: 10px;
+        }
+
+        .form-group { margin-bottom: 25px; }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--texto-muted);
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--verde-principal);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 151, 57, 0.1);
+        }
+
+        .btn-acao {
+            background: var(--verde-principal);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 151, 57, 0.2);
+        }
+
+        .btn-acao:hover {
+            background: var(--verde-escuro);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 151, 57, 0.3);
+        }
+
+        .card-jogador {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f1f5f9;
+            transition: transform 0.2s;
+        }
+
+        .card-jogador:hover { transform: scale(1.01); border-color: var(--amarelo-brasil); }
+
+        .card-jogador span { font-weight: 600; color: var(--azul-brasil); }
+
+        .btn-cortar {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .btn-cortar:hover { background: #ef4444; color: white; }
+
+        
+        #contadorVagas {
+            display: inline-block;
+            background: var(--azul-brasil);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        #painelCapitao {
+            background: linear-gradient(90deg, var(--amarelo-brasil), #ffca00);
+            color: var(--azul-brasil);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            margin-top: 25px;
+            border: 2px solid rgba(0,0,0,0.05);
+            text-transform: uppercase;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-discreto {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--glass);
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .btn-discreto:hover { opacity: 1; transform: rotate(45deg); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <nav>
+        <div class="logo-container">
+            <a href="https://www.cbf.com.br/" target="_blank">
+                <img src="https://www.cbf.com.br/_next/image?url=%2Flogo%2Flogo-borda.png&w=128&q=100" alt="CBF">
+            </a>
+            <h1>BRASIL 2026</h1>
+        </div>
+        
+        <div class="nav-links">
+            <button onclick="abrirJanela('home')">🏠 Início</button>
+            <button onclick="abrirJanela('convocacao')">⚽ Convocação</button>
+            <button onclick="abrirJanela('jogos')">🏆 Fase de Grupos</button>
+            <button onclick="abrirJanela('relatorios')">📊 Desempenho</button>
+            <button onclick="areaSecreta()">🔒 Área Secreta</button>
+        </div>
+    </nav>
+
+    <main>
+        
+        <section id="home" class="janela" style="display: block;">
+            <h2 id="textoTreinador">Comandante da Seleção</h2>
+            <div class="form-group">
+                <label>Registro Oficial de Treinador</label>
+                <input type="text" id="nomeTreinador" placeholder="Digite seu nome completo">
+                <button class="btn-acao" onclick="assumirCargo()" style="width: 100%; margin-top: 20px;">Assumir Cargo Oficial</button>
+            </div>
+            <p style="color: var(--texto-muted); font-size: 0.9rem; text-align: center;">Bem-vindo ao centro de comando técnico rumo ao Hexa.</p>
+        </section>
+
+        <section id="convocacao" class="janela">
+            <h2>Gestão do Elenco</h2>
+            <div id="contadorVagas">Vagas: 0 / 26</div>
+            <div class="form-group">
+                <label>Nome do Atleta</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="nomeJogador" placeholder="Ex: Neymar Jr.">
+                    <button class="btn-acao" onclick="convocar()">Convocar</button>
+                </div>
+            </div>
+            
+            <div id="listaJogadores"></div>
+            
+            <div style="margin-top: 30px; border-top: 1px solid #eee; padding-top: 25px;">
+                <button class="btn-acao" style="background: var(--azul-brasil); width: 100%;" onclick="sortearCapitao()">Sorteio da Braçadeira</button>
+                <div id="painelCapitao" style="display: none;"></div>
+            </div>
+        </section>
+
+        <section id="jogos" class="janela">
+            <h2>Simulador de Classificação</h2>
+            <div class="grid-inputs">
+                <div class="form-group">
+                    <label>Vitórias</label>
+                    <input type="number" id="vits" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Empates</label>
+                    <input type="number" id="emps" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Derrotas</label>
+                    <input type="number" id="derrs" value="0">
+                </div>
+            </div>
+            <button class="btn-acao" style="width: 100%;" onclick="calcularClassificacao()">Analisar Situação</button>
+            <h1 id="resultadoGrupo" style="text-align: center; margin-top: 40px; font-size: 3rem; letter-spacing: -2px;"></h1>
+        </section>
+
+        <section id="relatorios" class="janela">
+            <h2>Análise de Dados</h2>
+            <div style="background: #f1f5f9; padding: 30px; border-radius: 20px; text-align: center;">
+                <p style="margin-bottom: 20px; color: var(--texto-muted);">Gere médias automáticas de desempenho baseadas nos últimos jogos.</p>
+                <button class="btn-acao" onclick="relatorioGols()">Iniciar Coleta de Dados</button>
+            </div>
+        </section>
+    </main>
+
+    <button class="btn-discreto" onclick="areaSecreta()" title="Configurações">⚙️</button>
+
+    <script>
+        function abrirJanela(id) {
+            let janelas = document.getElementsByClassName('janela');
+            for (let i = 0; i < janelas.length; i++) {
+                janelas[i].style.display = 'none';
+            }
+            document.getElementById(id).style.display = 'block';
+        }
+
+        let elenco = [];
+
+        function assumirCargo() {
+            let nome = document.getElementById("nomeTreinador").value;
+            if (nome !== "") {
+                document.getElementById("textoTreinador").innerHTML = "Treinador Oficial: " + nome;
+            }
+        }
+
+        function convocar() {
+            let campo = document.getElementById("nomeJogador");
+            let nome = campo.value;
+            if (nome === "") { alert("Erro: Digite um nome!"); return; }
+            if (elenco.length >= 26) { alert("Elenco lotado!"); return; }
+            let jaExiste = false;
+            for (let i = 0; i < elenco.length; i++) {
+                if (elenco[i] === nome) { jaExiste = true; }
+            }
+            if (jaExiste) { alert("Jogador já convocado!"); return; }
+            elenco.push(nome);
+            campo.value = "";
+            atualizarTela();
+        }
+
+        function atualizarTela() {
+            let container = document.getElementById("listaJogadores");
+            let htmlAcumulado = "";
+            for (let i = 0; i < elenco.length; i++) {
+                htmlAcumulado += "<div class='card-jogador'>" +
+                    "<span>" + (i + 1) + ". " + elenco[i] + "</span>" +
+                    "<button class='btn-cortar' onclick='cortarJogador(" + i + ")'>Cortar</button>" +
+                "</div>";
+            }
+            container.innerHTML = htmlAcumulado;
+            document.getElementById("contadorVagas").innerHTML = "Vagas: " + elenco.length + " / 26";
+        }
+
+        function cortarJogador(indice) {
+            elenco.splice(indice, 1);
+            atualizarTela();
+        }
+
+        function sortearCapitao() {
+            if (elenco.length === 0) {
+                alert("Convoque o time primeiro!");
+                return;
+            }
+            let sorteado = Math.floor(Math.random() * elenco.length);
+            let painel = document.getElementById("painelCapitao");
+            painel.style.display = "block";
+            painel.innerHTML = "O CAPITÃO É: " + elenco[sorteado];
+        }
+
+        function calcularClassificacao() {
+            let v = Number(document.getElementById("vits").value);
+            let e = Number(document.getElementById("emps").value);
+            let pontos = (v * 3) + (e * 1);
+            let h1 = document.getElementById("resultadoGrupo");
+            if (pontos >= 6) {
+                h1.innerHTML = "CLASSIFICADO!";
+                h1.style.color = "var(--verde-principal)";
+            } else {
+                h1.innerHTML = "ELIMINADO";
+                h1.style.color = "#ef4444";
+            }
+        }
+
+    
+        function areaSecreta() {
+            let pass;
+            do {
+                pass = prompt("Acesso VIP. Digite a senha:");
+                
+                if (pass === null) break;
+
+                if (pass === "hexa2026") {
+                    alert("Acesso Liberado: Táticas desbloqueadas.");
+                } else {
+                    alert("Senha incorreta! Tente novamente.");
+                }
+                
+            } while (pass !== "hexa2026");
+        }
+
+        function relatorioGols() {
+            let total = 0;
+            for (let i = 1; i <= 3; i++) {
+                let g = prompt("Gols no jogo " + i + ":");
+                if (g === null) return;
+                total += Number(g);
+            }
+            alert("Total de Gols: " + total + ". Média: " + (total / 3).toFixed(2));
+        }
+    </script>
+</body>
+</html>
